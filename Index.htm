@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Al-Hidayah — Sistem Absensi & Evaluasi Kedisiplinan Pegawai (SAW)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+        .sidebar-active {
+            background-color: #ecfdf5;
+            color: #059669;
+            border-right: 3px solid #059669;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Top Navbar (Mobile & Desktop) -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                    <i class="fa-solid fa-store text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Toko Al-Hidayah</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 font-medium">Sistem Absensi & Evaluasi SAW</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-600 border border-red-100">
+                    <i class="fa-brands fa-laravel"></i> Laravel v11 • Metode SAW
+                </span>
+                <button onclick="resetAllData()" title="Reset Data Demo" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-right"></i> <span class="hidden sm:inline">Reset Demo</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto flex min-h-[calc(100vh-4rem)]">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-200 ease-in-out pt-16 lg:pt-4">
+            <div class="px-4 py-2">
+                <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Menu Utama</p>
+                <nav class="space-y-1">
+                    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn sidebar-active w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold rounded-lg transition">
+                        <i class="fa-solid fa-chart-pie w-5 text-center"></i> Dashboard
+                    </button>
+                    <button onclick="switchTab('absensi')" data-tab="absensi" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 rounded-lg transition">
+                        <i class="fa-solid fa-clipboard-user w-5 text-center"></i> Absensi Harian
+                    </button>
+                    <button onclick="switchTab('pegawai')" data-tab="pegawai" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 rounded-lg transition">
+                        <i class="fa-solid fa-users w-5 text-center"></i> Data Pegawai & Nilai
+                    </button>
+                    <button onclick="switchTab('kriteria')" data-tab="kriteria" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 rounded-lg transition">
+                        <i class="fa-solid fa-sliders w-5 text-center"></i> Kriteria & Bobot SAW
+                    </button>
+                    <button onclick="switchTab('perhitungan')" data-tab="perhitungan" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 rounded-lg transition">
+                        <i class="fa-solid fa-calculator w-5 text-center"></i> Perhitungan & Ranking SAW
+                    </button>
+                </nav>
+            </div>
+
+            <div class="px-4 mt-6">
+                <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+                    <div class="flex items-center gap-2 text-emerald-800 font-bold text-xs mb-1">
+                        <i class="fa-solid fa-circle-info"></i> Info Metode SAW
+                    </div>
+                    <p class="text-[11px] text-emerald-700 leading-relaxed">
+                        <b>Simple Additive Weighting</b> menjumlahkan terbobot dari rating kinerja tiap pegawai pada semua atribut kedisiplinan.
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Overlay for mobile sidebar -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
+
+            <!-- ==================== TAB 1: DASHBOARD ==================== -->
+            <section id="tab-dashboard" class="tab-content active space-y-6">
+                <div class="bg-gradient-to-r from-emerald-700 to-teal-600 rounded-2xl p-6 text-white shadow-md">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-block px-2.5 py-1 rounded-md bg-white/15 text-xs font-semibold mb-2">
+                                Periode Evaluasi: Desember 2026
+                            </span>
+                            <h2 class="text-xl sm:text-2xl font-bold">Selamat Datang, Admin Toko Al-Hidayah</h2>
+                            <p class="text-emerald-100 text-xs sm:text-sm mt-1">
+                                Pantau kehadiran harian dan hasil evaluasi kedisiplinan pegawai secara real-time menggunakan metode SAW.
+                            </p>
+                        </div>
+                        <button onclick="switchTab('perhitungan')" class="self-start md:self-auto px-4 py-2.5 bg-white text-emerald-700 font-bold text-xs sm:text-sm rounded-xl shadow hover:bg-emerald-50 transition flex items-center gap-2">
+                            <i class="fa-solid fa-trophy"></i> Lihat Peringkat SAW
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500">Total Pegawai</span>
+                            <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm"><i class="fa-solid fa-users"></i></span>
+                        </div>
+                        <p id="statTotalPegawai" class="text-2xl font-extrabold text-slate-900 mt-2">0</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Pegawai aktif toko</p>
+                    </div>
+
+                    <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500">Hadir Hari Ini</span>
+                            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-user-check"></i></span>
+                        </div>
+                        <p id="statHadirHariIni" class="text-2xl font-extrabold text-emerald-600 mt-2">0</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Tercatat di sistem</p>
+                    </div>
+
+                    <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500">Kriteria SAW</span>
+                            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm"><i class="fa-solid fa-list-check"></i></span>
+                        </div>
+                        <p class="text-2xl font-extrabold text-slate-900 mt-2">4</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Total bobot: <span id="statTotalBobot">100%</span></p>
+                    </div>
+
+                    <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500">Pegawai Terbaik</span>
+                            <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center text-sm"><i class="fa-solid fa-award"></i></span>
+                        </div>
+                        <p id="statTopPegawai" class="text-base sm:text-lg font-extrabold text-slate-900 mt-2 truncate">-</p>
+                        <p id="statTopSkor" class="text-[11px] text-emerald-600 font-semibold mt-0.5">Skor SAW: -</p>
+                    </div>
+                </div>
+
+                <!-- Top 3 Ranking & Recent Attendance -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                                <i class="fa-solid fa-ranking-star text-amber-500"></i> Top 3 Kedisiplinan (SAW)
+                            </h3>
+                            <button onclick="switchTab('perhitungan')" class="text-xs font-semibold text-emerald-600 hover:underline">Detail Rumus &rarr;</button>
+                        </div>
+                        <div id="dashboardTop3" class="space-y-3"></div>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                                <i class="fa-solid fa-clock-rotate-left text-emerald-600"></i> Log Absensi Terbaru
+                            </h3>
+                            <button onclick="switchTab('absensi')" class="text-xs font-semibold text-emerald-600 hover:underline">Input Absen &rarr;</button>
+                        </div>
+                        <div id="dashboardRecentAbsen" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: ABSENSI HARIAN ==================== -->
+            <section id="tab-absensi" class="tab-content space-y-6">
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                    <h2 class="text-lg font-bold text-slate-900 mb-1">Input Absensi Pegawai</h2>
+                    <p class="text-xs text-slate-500 mb-4">Catat kehadiran harian pegawai Toko Al-Hidayah. Status keterlambatan otomatis memengaruhi evaluasi.</p>
+
+                    <form id="formAbsensi" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Pegawai</label>
+                            <select id="absenPegawaiId" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+                            <input type="date" id="absenTanggal" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Jam Masuk</label>
+                            <input type="time" id="absenJam" value="07:55" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                            <select id="absenStatus" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                                <option value="Hadir Tepat Waktu">Hadir Tepat Waktu</option>
+                                <option value="Terlambat">Terlambat</option>
+                                <option value="Izin / Sakit">Izin / Sakit</option>
+                                <option value="Alpha">Alpha (Tanpa Keterangan)</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button type="submit" class="w-full py-2 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-lg shadow-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-check"></i> Simpan Absen
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 text-base">Riwayat Absensi Pegawai</h3>
+                        <span id="totalLogBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">0 Data</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-bold">
+                                    <th class="py-3 px-4">Tanggal</th>
+                                    <th class="py-3 px-4">Nama Pegawai</th>
+                                    <th class="py-3 px-4">Jabatan</th>
+                                    <th class="py-3 px-4">Jam Masuk</th>
+                                    <th class="py-3 px-4">Status</th>
+                                    <th class="py-3 px-4 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelAbsensiBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 3: DATA PEGAWAI & NILAI ==================== -->
+            <section id="tab-pegawai" class="tab-content space-y-6">
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                    <h2 class="text-lg font-bold text-slate-900 mb-1">Tambah Pegawai & Rekap Nilai Kriteria</h2>
+                    <p class="text-xs text-slate-500 mb-4">Masukkan data pegawai beserta rekap indikator kedisiplinan bulanan untuk dihitung dengan metode SAW.</p>
+
+                    <form id="formPegawai" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Pegawai</label>
+                            <input type="text" id="pegNama" placeholder="Contoh: Ahmad Fauzi" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Bagian / Jabatan</label>
+                            <select id="pegJabatan" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                                <option value="Kasir">Kasir</option>
+                                <option value="Pramuniaga">Pramuniaga</option>
+                                <option value="Admin Gudang">Admin Gudang</option>
+                                <option value="Kepala Toko">Kepala Toko</option>
+                                <option value="Kurir / Pengantar">Kurir / Pengantar</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">C1: Kehadiran (%) <span class="text-emerald-600">[Benefit]</span></label>
+                            <input type="number" id="pegC1" min="1" max="100" value="95" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">C2: Jumlah Terlambat (Kali) <span class="text-rose-600">[Cost]</span></label>
+                            <input type="number" id="pegC2" min="1" max="30" value="2" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                            <span class="text-[10px] text-slate-400">*Minimal 1 agar pembagi normalisasi Cost valid</span>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">C3: Kepatuhan SOP (Skor 1-100) <span class="text-emerald-600">[Benefit]</span></label>
+                            <input type="number" id="pegC3" min="1" max="100" value="90" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">C4: Sikap & Etika Kerja (Skor 1-100) <span class="text-emerald-600">[Benefit]</span></label>
+                            <input type="number" id="pegC4" min="1" max="100" value="88" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
+                            <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-lg shadow-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Tambah Pegawai
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-200">
+                        <h3 class="font-bold text-slate-800 text-base">Daftar Pegawai Toko Al-Hidayah (Matriks Keputusan X)</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-bold">
+                                    <th class="py-3 px-4">Kode</th>
+                                    <th class="py-3 px-4">Nama Pegawai</th>
+                                    <th class="py-3 px-4">Jabatan</th>
+                                    <th class="py-3 px-4 text-center">C1: Kehadiran</th>
+                                    <th class="py-3 px-4 text-center">C2: Terlambat</th>
+                                    <th class="py-3 px-4 text-center">C3: Kepatuhan SOP</th>
+                                    <th class="py-3 px-4 text-center">C4: Etika Kerja</th>
+                                    <th class="py-3 px-4 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelPegawaiBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 4: KRITERIA & BOBOT SAW ==================== -->
+            <section id="tab-kriteria" class="tab-content space-y-6">
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900">Pengaturan Kriteria & Bobot (W)</h2>
+                            <p class="text-xs text-slate-500">Sesuaikan bobot tiap kriteria penilaian kedisiplinan. Total bobot harus berjumlah <b>1.00 (100%)</b>.</p>
+                        </div>
+                        <div id="bobotStatusBadge" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Total Bobot: 1.00 (100%)
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-bold">
+                                    <th class="py-3 px-4">Kode</th>
+                                    <th class="py-3 px-4">Nama Kriteria</th>
+                                    <th class="py-3 px-4">Atribut</th>
+                                    <th class="py-3 px-4">Keterangan Rumus</th>
+                                    <th class="py-3 px-4 w-36">Bobot (Desimal)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelKriteriaBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-4 flex justify-end">
+                        <button onclick="simpanBobot()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-lg shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan Bobot
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 5: PERHITUNGAN & RANKING SAW ==================== -->
+            <section id="tab-perhitungan" class="tab-content space-y-6">
+                <!-- Langkah 1: Matriks Ternormalisasi (R) -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-200">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Langkah 1</span>
+                        <h3 class="font-bold text-slate-900 text-base">Matriks Ternormalisasi (R)</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            <b>Benefit:</b> R<sub>ij</sub> = X<sub>ij</sub> / Max(X<sub>j</sub>) &nbsp;|&nbsp;
+                            <b>Cost:</b> R<sub>ij</sub> = Min(X<sub>j</sub>) / X<sub>ij</sub>
+                        </p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-bold">
+                                    <th class="py-3 px-4">Alternatif</th>
+                                    <th class="py-3 px-4">Nama Pegawai</th>
+                                    <th class="py-3 px-4 text-center">R1 (Kehadiran)</th>
+                                    <th class="py-3 px-4 text-center">R2 (Terlambat)</th>
+                                    <th class="py-3 px-4 text-center">R3 (Kepatuhan)</th>
+                                    <th class="py-3 px-4 text-center">R4 (Etika)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelNormalisasiBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Langkah 2: Nilai Preferensi (V) & Peringkat Akhir -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Langkah 2 — Hasil Akhir</span>
+                            <h3 class="font-bold text-slate-900 text-base">Nilai Preferensi (V<sub>i</sub>) & Peringkat Kedisiplinan</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Rumus: V<sub>i</sub> = &Sigma; (W<sub>j</sub> &times; R<sub>ij</sub>). Nilai tertinggi menempati peringkat 1.</p>
+                        </div>
+                        <button onclick="window.print()" class="self-start sm:self-auto px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg flex items-center gap-2">
+                            <i class="fa-solid fa-print"></i> Cetak Laporan
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-emerald-50 border-b border-emerald-100 text-xs uppercase text-emerald-800 font-bold">
+                                    <th class="py-3 px-4 text-center w-20">Peringkat</th>
+                                    <th class="py-3 px-4">Nama Pegawai</th>
+                                    <th class="py-3 px-4">Jabatan</th>
+                                    <th class="py-3 px-4 text-center">Skor Akhir (V<sub>i</sub>)</th>
+                                    <th class="py-3 px-4 text-center">Predikat Kedisiplinan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelRankingBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // ================= DEFAULT DATA TOKO AL-HIDAYAH =================
+        const defaultKriteria = [
+            { kode: 'C1', nama: 'Persentase Kehadiran', tipe: 'benefit', bobot: 0.35, ket: 'Semakin tinggi kehadiran semakin baik (Xij / Max)' },
+            { kode: 'C2', nama: 'Tingkat Keterlambatan', tipe: 'cost', bobot: 0.25, ket: 'Semakin sedikit terlambat semakin baik (Min / Xij)' },
+            { kode: 'C3', nama: 'Kepatuhan SOP & Jam Kerja', tipe: 'benefit', bobot: 0.20, ket: 'Semakin patuh aturan toko semakin baik (Xij / Max)' },
+            { kode: 'C4', nama: 'Sikap, Kerapian & Etika', tipe: 'benefit', bobot: 0.20, ket: 'Penilaian atasan & pelayanan pelanggan (Xij / Max)' }
+        ];
+
+        const defaultPegawai = [
+            { id: 1, kode: 'A1', nama: 'Siti Aminah', jabatan: 'Kasir', c1: 98, c2: 1, c3: 95, c4: 92 },
+            { id: 2, kode: 'A2', nama: 'Muhammad Rizki', jabatan: 'Admin Gudang', c1: 92, c2: 3, c3: 88, c4: 85 },
+            { id: 3, kode: 'A3', nama: 'Nurul Hidayah', jabatan: 'Pramuniaga', c1: 96, c2: 2, c3: 92, c4: 94 },
+            { id: 4, kode: 'A4', nama: 'Dedi Kurniawan', jabatan: 'Kurir / Pengantar', c1: 88, c2: 4, c3: 84, c4: 86 },
+            { id: 5, kode: 'A5', nama: 'Rahmatillah', jabatan: 'Pramuniaga', c1: 94, c2: 2, c3: 90, c4: 89 }
+        ];
+
+        const todayStr = new Date().toISOString().split('T')[0];
+        const defaultAbsensi = [
+            { id: 101, pegawaiId: 1, tanggal: todayStr, jam: '07:45', status: 'Hadir Tepat Waktu' },
+            { id: 102, pegawaiId: 3, tanggal: todayStr, jam: '07:52', status: 'Hadir Tepat Waktu' },
+            { id: 103, pegawaiId: 2, tanggal: todayStr, jam: '08:12', status: 'Terlambat' },
+            { id: 104, pegawaiId: 5, tanggal: todayStr, jam: '07:58', status: 'Hadir Tepat Waktu' }
+        ];
+
+        // ================= STATE MANAGEMENT (LOCALSTORAGE) =================
+        let kriteriaList = JSON.parse(localStorage.getItem('alhidayah_kriteria')) || defaultKriteria;
+        let pegawaiList = JSON.parse(localStorage.getItem('alhidayah_pegawai')) || defaultPegawai;
+        let absensiList = JSON.parse(localStorage.getItem('alhidayah_absensi')) || defaultAbsensi;
+
+        function saveState() {
+            localStorage.setItem('alhidayah_kriteria', JSON.stringify(kriteriaList));
+            localStorage.setItem('alhidayah_pegawai', JSON.stringify(pegawaiList));
+            localStorage.setItem('alhidayah_absensi', JSON.stringify(absensiList));
+        }
+
+        function resetAllData() {
+            if (confirm('Reset seluruh data ke contoh awal Toko Al-Hidayah?')) {
+                localStorage.removeItem('alhidayah_kriteria');
+                localStorage.removeItem('alhidayah_pegawai');
+                localStorage.removeItem('alhidayah_absensi');
+                kriteriaList = JSON.parse(JSON.stringify(defaultKriteria));
+                pegawaiList = JSON.parse(JSON.stringify(defaultPegawai));
+                absensiList = JSON.parse(JSON.stringify(defaultAbsensi));
+                renderAll();
+            }
+        }
+
+        // ================= PERHITUNGAN METODE SAW =================
+        function hitungSAW() {
+            if (pegawaiList.length === 0) return [];
+
+            const maxC1 = Math.max(...pegawaiList.map(p => Number(p.c1)));
+            const minC2 = Math.min(...pegawaiList.map(p => Number(p.c2)));
+            const maxC3 = Math.max(...pegawaiList.map(p => Number(p.c3)));
+            const maxC4 = Math.max(...pegawaiList.map(p => Number(p.c4)));
+
+            const w1 = Number(kriteriaList[0].bobot);
+            const w2 = Number(kriteriaList[1].bobot);
+            const w3 = Number(kriteriaList[2].bobot);
+            const w4 = Number(kriteriaList[3].bobot);
+
+            const hasil = pegawaiList.map(p => {
+                const r1 = maxC1 > 0 ? Number(p.c1) / maxC1 : 0;
+                const r2 = Number(p.c2) > 0 ? minC2 / Number(p.c2) : 0;
+                const r3 = maxC3 > 0 ? Number(p.c3) / maxC3 : 0;
+                const r4 = maxC4 > 0 ? Number(p.c4) / maxC4 : 0;
+
+                const skor = (w1 * r1) + (w2 * r2) + (w3 * r3) + (w4 * r4);
+
+                return {
+                    ...p,
+                    r1, r2, r3, r4,
+                    skor
+                };
+            });
+
+            return hasil.sort((a, b) => b.skor - a.skor);
+        }
+
+        // ================= RENDERING UI =================
+        function renderAll() {
+            const hasilSAW = hitungSAW();
+
+            // 1. Update Dashboard Stats
+            document.getElementById('statTotalPegawai').textContent = pegawaiList.length;
+            const hadirCount = absensiList.filter(a => a.tanggal === todayStr && (a.status === 'Hadir Tepat Waktu' || a.status === 'Terlambat')).length;
+            document.getElementById('statHadirHariIni').textContent = hadirCount;
+
+            const totalBobot = kriteriaList.reduce((acc, k) => acc + Number(k.bobot), 0);
+            document.getElementById('statTotalBobot').textContent = Math.round(totalBobot * 100) + '%';
+
+            if (hasilSAW.length > 0) {
+                document.getElementById('statTopPegawai').textContent = hasilSAW[0].nama;
+                document.getElementById('statTopSkor').textContent = 'Skor SAW: ' + hasilSAW[0].skor.toFixed(4);
+            } else {
+                document.getElementById('statTopPegawai').textContent = '-';
+                document.getElementById('statTopSkor').textContent = 'Skor SAW: -';
+            }
+
+            // Dashboard Top 3
+            const top3El = document.getElementById('dashboardTop3');
+            top3El.innerHTML = hasilSAW.slice(0, 3).map((item, idx) => {
+                const badges = [
+                    'bg-amber-100 text-amber-800 border-amber-200',
+                    'bg-slate-100 text-slate-700 border-slate-200',
+                    'bg-orange-100 text-orange-800 border-orange-200'
+                ];
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50/70">
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-lg border ${badges[idx]} font-bold text-xs flex items-center justify-center">#${idx + 1}</span>
+                            <div>
+                                <p class="font-bold text-sm text-slate-800">${item.nama}</p>
+                                <p class="text-xs text-slate-500">${item.jabatan}</p>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-xs">
+                            V = ${item.skor.toFixed(4)}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            // Dashboard Recent Absen
+            const recentEl = document.getElementById('dashboardRecentAbsen');
+            recentEl.innerHTML = absensiList.slice(0, 4).map(a => {
+                const peg = pegawaiList.find(p => p.id == a.pegawaiId) || { nama: 'Pegawai Terhapus', jabatan: '-' };
+                const statusColor = a.status === 'Hadir Tepat Waktu' ? 'bg-emerald-100 text-emerald-700'
+                    : a.status === 'Terlambat' ? 'bg-amber-100 text-amber-700'
+                    : 'bg-rose-100 text-rose-700';
+                return `
+                    <div class="flex items-center justify-between p-2.5 rounded-lg border border-slate-100">
+                        <div>
+                            <p class="font-semibold text-sm text-slate-800">${peg.nama}</p>
+                            <p class="text-[11px] text-slate-400">${a.tanggal} • Pukul ${a.jam} WIB</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${statusColor}">${a.status}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. Render Dropdown Pegawai di Form Absen
+            const selectPeg = document.getElementById('absenPegawaiId');
+            selectPeg.innerHTML = pegawaiList.map(p => `<option value="${p.id}">${p.nama} (${p.jabatan})</option>`).join('');
+            document.getElementById('absenTanggal').value = todayStr;
+
+            // 3. Render Tabel Absensi
+            document.getElementById('totalLogBadge').textContent = absensiList.length + ' Data';
+            const absenBody = document.getElementById('tabelAbsensiBody');
+            absenBody.innerHTML = absensiList.map(a => {
+                const peg = pegawaiList.find(p => p.id == a.pegawaiId) || { nama: 'Pegawai Terhapus', jabatan: '-' };
+                const statusBadge = a.status === 'Hadir Tepat Waktu' ? 'bg-emerald-100 text-emerald-700'
+                    : a.status === 'Terlambat' ? 'bg-amber-100 text-emerald-700'
+                    : 'bg-rose-100 text-rose-700';
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 text-slate-600">${a.tanggal}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-800">${peg.nama}</td>
+                        <td class="py-3 px-4 text-slate-500">${peg.jabatan}</td>
+                        <td class="py-3 px-4 font-mono text-xs">${a.jam}</td>
+                        <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${statusBadge}">${a.status}</span></td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="hapusAbsensi(${a.id})" class="text-rose-500 hover:text-rose-700 text-xs font-semibold">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // 4. Render Tabel Pegawai (Matriks X)
+            const pegBody = document.getElementById('tabelPegawaiBody');
+            pegBody.innerHTML = pegawaiList.map((p, i) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 font-bold text-emerald-700">A${i + 1}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-800">${p.nama}</td>
+                    <td class="py-3 px-4 text-slate-500">${p.jabatan}</td>
+                    <td class="py-3 px-4 text-center font-medium">${p.c1}%</td>
+                    <td class="py-3 px-4 text-center font-medium">${p.c2}x</td>
+                    <td class="py-3 px-4 text-center font-medium">${p.c3}</td>
+                    <td class="py-3 px-4 text-center font-medium">${p.c4}</td>
+                    <td class="py-3 px-4 text-right">
+                        <button onclick="hapusPegawai(${p.id})" class="text-rose-500 hover:text-rose-700 text-xs font-semibold">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // 5. Render Tabel Kriteria
+            const kritBody = document.getElementById('tabelKriteriaBody');
+            kritBody.innerHTML = kriteriaList.map((k, idx) => `
+                <tr>
+                    <td class="py-3 px-4 font-bold text-slate-800">${k.kode}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-800">${k.nama}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase ${k.tipe === 'benefit' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                            ${k.tipe}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 text-xs text-slate-500">${k.ket}</td>
+                    <td class="py-3 px-4">
+                        <input type="number" step="0.05" min="0.05" max="1" value="${k.bobot}" data-idx="${idx}" class="bobot-input w-24 px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg font-semibold">
+                    </td>
+                </tr>
+            `).join('');
+
+            // 6. Render Tabel Normalisasi (R)
+            const normBody = document.getElementById('tabelNormalisasiBody');
+            normBody.innerHTML = hasilSAW.map((h, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 font-bold text-slate-600">${h.kode}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-800">${h.nama}</td>
+                    <td class="py-3 px-4 text-center font-mono text-xs">${h.r1.toFixed(4)}</td>
+                    <td class="py-3 px-4 text-center font-mono text-xs">${h.r2.toFixed(4)}</td>
+                    <td class="py-3 px-4 text-center font-mono text-xs">${h.r3.toFixed(4)}</td>
+                    <td class="py-3 px-4 text-center font-mono text-xs">${h.r4.toFixed(4)}</td>
+                </tr>
+            `).join('');
+
+            // 7. Render Tabel Ranking Akhir (V)
+            const rankBody = document.getElementById('tabelRankingBody');
+            rankBody.innerHTML = hasilSAW.map((h, idx) => {
+                let predikat = 'Cukup Disiplin';
+                let predBadge = 'bg-amber-100 text-amber-800';
+                if (h.skor >= 0.90) {
+                    predikat = 'Sangat Disiplin (Teladan)';
+                    predBadge = 'bg-emerald-100 text-emerald-800';
+                } else if (h.skor >= 0.80) {
+                    predikat = 'Disiplin Baik';
+                    predBadge = 'bg-blue-100 text-blue-800';
+                }
+
+                return `
+                    <tr class="${idx === 0 ? 'bg-emerald-50/40' : 'hover:bg-slate-50'}">
+                        <td class="py-3.5 px-4 text-center">
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full font-extrabold text-xs ${idx === 0 ? 'bg-amber-400 text-slate-900' : 'bg-slate-200 text-slate-700'}">
+                                ${idx + 1}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 font-bold text-slate-900">${h.nama}</td>
+                        <td class="py-3.5 px-4 text-slate-600">${h.jabatan}</td>
+                        <td class="py-3.5 px-4 text-center font-extrabold text-emerald-700 text-base">${h.skor.toFixed(4)}</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold ${predBadge}">${predikat}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ================= EVENT HANDLERS =================
+        document.getElementById('formAbsensi').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const pegawaiId = Number(document.getElementById('absenPegawaiId').value);
+            const tanggal = document.getElementById('absenTanggal').value;
+            const jam = document.getElementById('absenJam').value;
+            const status = document.getElementById('absenStatus').value;
+
+            absensiList.unshift({
+                id: Date.now(),
+                pegawaiId,
+                tanggal,
+                jam,
+                status
+            });
+
+            // Otomatis update indikator C2 jika terlambat
+            if (status === 'Terlambat') {
+                const peg = pegawaiList.find(p => p.id === pegawaiId);
+                if (peg) peg.c2 = Number(peg.c2) + 1;
+            }
+
+            saveState();
+            renderAll();
+            alert('Data absensi berhasil disimpan!');
+        });
+
+        function hapusAbsensi(id) {
+            absensiList = absensiList.filter(a => a.id !== id);
+            saveState();
+            renderAll();
+        }
+
+        document.getElementById('formPegawai').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nama = document.getElementById('pegNama').value.trim();
+            const jabatan = document.getElementById('pegJabatan').value;
+            const c1 = Number(document.getElementById('pegC1').value);
+            const c2 = Number(document.getElementById('pegC2').value);
+            const c3 = Number(document.getElementById('pegC3').value);
+            const c4 = Number(document.getElementById('pegC4').value);
+
+            pegawaiList.push({
+                id: Date.now(),
+                kode: 'A' + (pegawaiList.length + 1),
+                nama,
+                jabatan,
+                c1, c2, c3, c4
+            });
+
+            saveState();
+            renderAll();
+            this.reset();
+            alert('Pegawai baru berhasil ditambahkan ke perhitungan SAW!');
+        });
+
+        function hapusPegawai(id) {
+            if (pegawaiList.length <= 2) {
+                alert('Minimal sisakan 2 pegawai agar perbandingan matriks SAW tetap berjalan.');
+                return;
+            }
+            pegawaiList = pegawaiList.filter(p => p.id !== id);
+            saveState();
+            renderAll();
+        }
+
+        function simpanBobot() {
+            const inputs = document.querySelectorAll('.bobot-input');
+            let total = 0;
+            const newBobots = [];
+            inputs.forEach(inp => {
+                const val = parseFloat(inp.value) || 0;
+                total += val;
+                newBobots.push(val);
+            });
+
+            if (Math.abs(total - 1.0) > 0.001) {
+                alert('Total bobot saat ini adalah ' + total.toFixed(2) + '. Harap pastikan total bobot tepat 1.00 (100%)!');
+                return;
+            }
+
+            newBobots.forEach((b, i) => {
+                kriteriaList[i].bobot = b;
+            });
+
+            saveState();
+            renderAll();
+            alert('Bobot kriteria SAW berhasil diperbarui dan peringkat dihitung ulang!');
+        }
+
+        // ================= NAVIGATION LOGIC =================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('sidebar-active');
+                btn.classList.add('text-slate-600');
+            });
+            const activeBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('sidebar-active');
+                activeBtn.classList.remove('text-slate-600');
+            }
+
+            // Close mobile sidebar if open
+            sidebar.classList.add('-translate-x-full');
+            sidebarOverlay.classList.add('hidden');
+        }
+
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+            sidebarOverlay.classList.toggle('hidden');
+        });
+
+        sidebarOverlay.addEventListener('click', () => {
+            sidebar.classList.add('-translate-x-full');
+            sidebarOverlay.classList.add('hidden');
+        });
+
+        // Init
+        renderAll();
+    </script>
+</body>
+  </html>
